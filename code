@@ -1,0 +1,96 @@
+#include <stdio.h>
+#include <string.h>
+
+struct Item {
+    int id;
+    char name[30];
+    float price;
+};
+
+struct Order {
+    char customerName[50];
+    int itemIds[10];
+    int quantities[10];
+    int itemCount;
+    float total;
+};
+
+int main() {
+    struct Item menu[] = {
+        {1, "Sandwich", 40.0},
+        {2, "Burger", 60.0},
+        {3, "Pizza Slice", 80.0},
+        {4, "Coffee", 30.0},
+        {5, "Tea", 20.0}
+    };
+    int n = 5;
+
+    struct Order orders[50];
+    int orderCount = 0;
+
+    printf("=== College Canteen Pre-Order System ===\n");
+
+    while (1) {
+        struct Order newOrder;
+        newOrder.itemCount = 0;
+        newOrder.total = 0;
+
+        printf("\nEnter customer name (or type 'exit' to finish): ");
+        scanf("%s", newOrder.customerName);
+
+        if (strcmp(newOrder.customerName, "exit") == 0) break;
+
+        while (1) {
+            int choice, qty;
+
+            printf("\n=== MENU ===\n");
+            for (int i = 0; i < n; i++) {
+                printf("%d. %s - Rs %.2f\n", menu[i].id, menu[i].name, menu[i].price);
+            }
+
+            printf("Enter item number to order (0 to finish): ");
+            scanf("%d", &choice);
+
+            if (choice == 0) break;
+            if (choice < 1 || choice > n) {
+                printf("Invalid choice!\n");
+                continue;
+            }
+
+            printf("Enter quantity: ");
+            scanf("%d", &qty);
+
+            newOrder.itemIds[newOrder.itemCount] = choice;
+            newOrder.quantities[newOrder.itemCount] = qty;
+            newOrder.itemCount++;
+
+            newOrder.total += menu[choice - 1].price * qty;
+            printf("%d x %s added. Current total: Rs %.2f\n",
+                   qty, menu[choice - 1].name, newOrder.total);
+        }
+
+        // Print receipt
+        printf("\n=== RECEIPT ===\n");
+        printf("Customer: %s\n", newOrder.customerName);
+        for (int i = 0; i < newOrder.itemCount; i++) {
+            printf("%d x %s = Rs %.2f\n",
+                   newOrder.quantities[i],
+                   menu[newOrder.itemIds[i] - 1].name,
+                   menu[newOrder.itemIds[i] - 1].price * newOrder.quantities[i]);
+        }
+        printf("Final Total: Rs %.2f\n", newOrder.total);
+        printf("Thank you for your order!\n"); // ✅ thanks message
+
+        orders[orderCount++] = newOrder;
+    }
+
+    // Summary
+    printf("\n=== All Orders Summary ===\n");
+    for (int i = 0; i < orderCount; i++) {
+        printf("%s | Bill: Rs %.2f\n",
+               orders[i].customerName, orders[i].total);
+    }
+
+    printf("\nOrders complete. Goodbye!\n");
+    return 0; 
+}
